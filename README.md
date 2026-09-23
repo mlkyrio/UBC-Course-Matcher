@@ -1,15 +1,6 @@
-# TITLE
-## SubTitle!
+# UBC COURSE MATCHER
 
-This file is where you will capture details about your 210 project. 
+UBC Course Matcher is an app designed to help UBC students discover courses that align with their interests and learning preferences. Users simply complete a brief questionnaire covering preferences regarding mathematics, programming, writing, group work, and workload. The app compares these preferences against course characteristics and ranks the courses based on how well they match. Additionally, users can save courses that interest them and organize them into plans for either Term 1 or Term 2.
 
-### Project Specification
-
-The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
-
-### Repository Mechanics
-
-The mechanics of working with this repository can be found in [DEV.md](DEV.md).
-
-For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
+This app is tailored for UBC students who are unsure which courses they might enjoy or are struggling to choose between several options. While course descriptions provide useful information about content, they often make it difficult for students to intuitively compare courses based on their personal preferences. UBC Course Matcher offers a new way to explore courses and helps students keep track of the classes they intend to take.
 
