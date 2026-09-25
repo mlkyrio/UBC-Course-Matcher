@@ -2,9 +2,9 @@
 
 ## Project Description: 
 
-UBC Course Matcher is an app designed to help UBC students discover courses that align with their interests and learning preferences. Users simply complete a brief questionnaire covering preferences regarding mathematics, programming, writing, group work, and workload. The app compares these preferences against course characteristics and ranks the courses based on how well they match. Additionally, users can save courses that interest them and organize them into plans for either Term 1 or Term 2.
+UBC Course Matcher is an app designed to help UBC students discover courses that align with their preferences and practical constraints. Users complete a brief questionnaire about factors such as workload, group work, assessment structure, attendance requirements, and other course characteristics they may want to prioritize or avoid. The app compares these preferences against course characteristics and ranks the courses based on how well they match. Additionally, users can save courses that interest them and organize them into plans for either Term 1 or Term 2.
 
-This app is tailored for UBC students who are unsure which courses they might enjoy or are struggling to choose between several options. While course descriptions provide useful information about content, they often make it difficult for students to intuitively compare courses based on their personal preferences. UBC Course Matcher offers a new way to explore courses and helps students keep track of the classes they intend to take.
+This app is tailored for UBC students who are unsure which courses might suit them or are struggling to choose between several options. While course descriptions provide useful information about course content, they do not always make it easy for students to compare courses based on their own priorities and constraints. UBC Course Matcher offers another way to explore course options and helps students keep track of courses they are considering taking.
 
 ## User Interview: 
 
@@ -12,3 +12,54 @@ I interviewed a friend who attends UBC. They indicated that, rather than focusin
 
 Based on this feedback, I adjusted the focus of the recommendation system: instead of simply asking users about their interest in various subjects, the system now places greater emphasis on course constraints and key factors that might cause a user to drop a course (such as workload, group projects, exams, and attendance requirements). I retained the feature for planning courses across Term 1 and Term 2, as the interviewee found it particularly useful. As for features like historical grade data, professor ratings, prerequisite checks, and schedule conflict detection, I decided not to include them in the current development phase, as they would significantly increase the project's scope and complexity.
 
+## User Stories
+
+These user stories are prioritized because generating practical course recommendations is the app's primary purpose, followed by viewing those recommendations, whereas saving and managing courses supports the secondary workflow of course planning.
+
+### Story 1: Receive Course Recommendations
+
+As a UBC student, I want to receive course recommendations based on my preferences and constraints so that I can find courses that better suit my needs.
+
+**Acceptance Criteria**
+
+- Given a set of courses and valid preferences, when I request recommendations, then the system ranks the courses based on how well they match my preferences.
+
+- Given that I want to avoid a specific course characteristic, such as heavy group work, when the system generates recommendations, then courses with more of that characteristic receive a lower match score than otherwise similar courses with less of that characteristic.
+
+- Given invalid preference information, when I request recommendations, then the system does not generate recommendations and returns an appropriate error.
+
+### Story 2: View Recommended Courses
+
+As a UBC student, I want to view courses recommended by the system so that I can compare them before deciding which ones to enroll in.
+
+**Acceptance Criteria**
+
+- Given that the system has generated recommendations, when I view the recommendation list, then I see the recommended courses listed in ranked order.
+
+- Given that multiple courses have the same recommendation score, when I view the recommendation list, then all of those courses appear in the results.
+
+- Given that no courses are available for recommendation, when I request to view the recommendation list, then the application reports that there are no courses to display.
+
+### Story 3: Add a Course to a Term Plan
+
+As a UBC student, I want to save a course to my "Term 1" or "Term 2" plan so that I can keep track of the courses I am considering taking.
+
+**Acceptance Criteria**
+
+- Given a course that is not currently in my plan, when I add it to Term 1, then the course appears in my Term 1 plan.
+
+- Given a course that is not currently in my plan, when I add it to Term 2, then the course appears in my Term 2 plan.
+
+- Given a course that already exists in my plan, when I attempt to add the same course again, then the operation fails and the course is not added a second time.
+
+### Story 4: View and Remove Planned Courses
+
+As a UBC student, I want to view and remove courses from my term plans so that I can adjust my course selections as my plans change.
+
+**Acceptance Criteria**
+
+- Given that I have courses saved in both Term 1 and Term 2, when I view a specific term, then the system displays only the courses assigned to that term.
+
+- Given a course that is currently included in a term plan, when I remove it, then the course no longer appears in that plan.
+
+- Given a course that is not currently included in the selected term plan, when I attempt to remove it, then the operation fails and the plan remains unchanged.
