@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Course } from "../src/course";
 import { makePreferences } from "../src/course";
-import type { CoursePlan } from "../src/courseplan";
-import { makeCoursePlan } from "../src/courseplan";
 import { calculateScore, rankCourses } from "../src/recommendation";
 
 const cpsc110: Course = {

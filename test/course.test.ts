@@ -88,10 +88,38 @@ describe("makePreferences", () => {
 		});
 	});
 
-	test("Can't create a preference because workload is above the range", () => {
-		const course1 = makePreferences(6, true, true, true);
+	test("creates a valid user preference, with workload at its boundary 1", () => {
+		const preference1 = makePreferences(1, true, false, true);
 
-		expect(course1).to.deep.equal({
+		expect(preference1).to.deep.equal({
+			ok: true,
+			value: {
+				preferredWorkload: 1,
+				avoidGroupWork: true,
+				avoidFinalExam: false,
+				avoidMandatoryAttendance: true,
+			},
+		});
+	});
+
+	test("creates a valid user preference, with workload at its boundary 5", () => {
+		const preference1 = makePreferences(5, true, false, true);
+
+		expect(preference1).to.deep.equal({
+			ok: true,
+			value: {
+				preferredWorkload: 5,
+				avoidGroupWork: true,
+				avoidFinalExam: false,
+				avoidMandatoryAttendance: true,
+			},
+		});
+	});
+
+	test("Can't create a preference because workload is above the range", () => {
+		const preference1 = makePreferences(6, true, true, true);
+
+		expect(preference1).to.deep.equal({
 			ok: false,
 			error: "'preferredWorkload' should be between 1-5",
 		});

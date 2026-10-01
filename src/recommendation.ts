@@ -3,9 +3,9 @@ import type { Course, Preferences } from "./course";
 /**
  *
  * A course match score
+ * CourseMatch values produced by rankCourses have score >= 0.
  *
- * INVARIANT:
- * - score >= 0
+ *
  */
 
 export type CourseMatch = {
@@ -19,8 +19,12 @@ export type CourseMatch = {
  *
  * groupWork >= 3 is considered as more group works.
  *
+ * Preconditions:
+ *  - course satisfies the Course invariants.
+ *  - preferences satisfies the Preferences invariants.
+ *
  * Postconditions:
- * - Match scores are never negative.
+ *  - Match scores are never negative.
  *
  * @param course A single course
  * @param preferences: User preferences for the course
@@ -57,9 +61,13 @@ export function calculateScore(course: Course, preferences: Preferences): number
  *
  * Rank all the courses from high to low
  *
+ * Preconditions:
+ *  - course satisfies the Course invariants.
+ *  - preferences satisfies the Preferences invariants.
+ *
  * Postconditions:
- * - Courses are ordered from highest score to lowest score.
- * - Match scores are never negative.
+ *  - Courses are ordered from highest score to lowest score.
+ *  - Match scores are never negative.
  *
  * @param courses A course array
  * @param preferences: User preferences for the courses

@@ -57,6 +57,13 @@ if (!result3.ok) {
 const coursePlan4: CoursePlan = result3.value;
 
 describe("CoursePlan", () => {
+	test("create an empty course plan", () => {
+		const plan = makeCoursePlan();
+
+		expect(plan.getCoursesForTerm("TERM1")).to.deep.equal([]);
+		expect(plan.getCoursesForTerm("TERM2")).to.deep.equal([]);
+	});
+
 	test("gets courses for TERM1", () => {
 		expect(coursePlan4.getCoursesForTerm("TERM1")).to.deep.equal([cpsc110]);
 	});

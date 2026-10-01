@@ -25,7 +25,7 @@ export type PlannedCourse = {
  * Operations:
  * - addCourse: add a course to a specific term
  * - removeCourse: remove a course from specific term
- * - getCourseForTerm: Show all the courses in the specific term
+ * - getCoursesForTerm: Show all the courses in the specific term
  *
  * INVARIANT:
  *  - No two planned courses have the same course code.
@@ -33,8 +33,48 @@ export type PlannedCourse = {
  */
 
 export type CoursePlan = {
+	/**
+	 * Add a course into the specific term
+	 *
+	 * Preconditions:
+	 *  - The input course satisfies the Course invariants
+	 *
+	 * Postconditions:
+	 *  - Any returned CoursePlan satisfies the CoursePlan invariants.
+	 *
+	 * @param course The course to add to the term
+	 * @param term The specific term
+	 * @returns {Result<CoursePlan, string>} A new CoursePlan with the course added, or an error if a course with the same code already exists.
+	 */
+
 	addCourse(course: Course, term: Term): Result<CoursePlan, string>;
+
+	/**
+	 * Remove a course from the specific term
+	 *
+	 * Preconditions:
+	 *  - None
+	 *
+	 * Postconditions:
+	 * - Any returned CoursePlan satisfies the CoursePlan invariants.
+	 *
+	 * @param courseCode The code of the course to remove
+	 * @param term The specific term
+	 * @returns {Result<CoursePlan, string>} A new CoursePlan with the course removed, or an error if the course cannot be found in the selected term.
+	 */
+
 	removeCourse(courseCode: string, term: Term): Result<CoursePlan, string>;
+
+	/**
+	 * Return an array of courses in the specific term
+	 *
+	 * Preconditions:
+	 * - None
+	 *
+	 * @param term The specific term
+	 * @returns The courses in the chosen term
+	 */
+
 	getCoursesForTerm(term: Term): Course[];
 };
 
