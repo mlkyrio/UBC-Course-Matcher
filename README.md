@@ -18,48 +18,73 @@ These user stories are prioritized because generating practical course recommend
 
 ### Story 1: Receive Course Recommendations
 
-As a UBC student, I want to receive course recommendations based on my preferences and constraints so that I can find courses that better suit my needs.
+#### Statement
 
-**Acceptance Criteria**
+> As a UBC student, I want to receive course recommendations based on my preferences and constraints so that I can find courses that better suit my needs.
 
-- Given a set of courses and valid preferences, when I request recommendations, then the system ranks the courses based on how well they match my preferences.
+#### Success Criteria
 
-- Given that I want to avoid a specific course characteristic, such as heavy group work, when the system generates recommendations, then courses with more of that characteristic receive a lower match score than otherwise similar courses with less of that characteristic.
+* Given a set of courses and valid preferences, when I request recommendations, then the system ranks the courses based on how well they match my preferences.
 
-- Given invalid preference information, when I request recommendations, then the system does not generate recommendations and returns an appropriate error.
+* Given that I want to avoid a final exam or mandatory attendance, when a course has that characteristic, then its match score is reduced.
+
+* Given that I want to avoid heavy group work, when a course has a group work level of 3 or higher, then its match score is reduced.
+
+* Given that a course's workload is higher than my preferred workload, when the system calculates its match score, then the score is reduced based on the difference between the course workload and my preferred workload.
+
+#### Error Criteria
+
+* Given invalid preference information, when I attempt to create preferences for a recommendation request, then the operation reports an error outcome and recommendations are not generated.
+
 
 ### Story 2: View Recommended Courses
 
-As a UBC student, I want to view courses recommended by the system so that I can compare them before deciding which ones to enroll in.
+#### Statement
 
-**Acceptance Criteria**
+> As a UBC student, I want to view courses recommended by the system so that I can compare them before deciding which ones to enroll in.
 
-- Given that the system has generated recommendations, when I view the recommendation list, then I see the recommended courses listed in ranked order.
+#### Success Criteria
 
-- Given that multiple courses have the same recommendation score, when I view the recommendation list, then all of those courses appear in the results.
+* Given that the system has generated recommendations, when I view the recommendation list, then I see the recommended courses listed from highest match score to lowest match score.
 
-- Given that no courses are available for recommendation, when I request to view the recommendation list, then the application reports that there are no courses to display.
+* Given that multiple courses have the same recommendation score, when I view the recommendation list, then all of those courses appear in the results.
+
+* Given that no courses are available for recommendation, when I request to view the recommendation list, then the system returns an empty recommendation list.
+
+#### Error Criteria
+
+* None.
+
 
 ### Story 3: Add a Course to a Term Plan
 
-As a UBC student, I want to save a course to my "Term 1" or "Term 2" plan so that I can keep track of the courses I am considering taking.
+#### Statement
 
-**Acceptance Criteria**
+> As a UBC student, I want to save a course to my "Term 1" or "Term 2" plan so that I can keep track of the courses I am considering taking.
 
-- Given a course that is not currently in my plan, when I add it to Term 1, then the course appears in my Term 1 plan.
+#### Success Criteria
 
-- Given a course that is not currently in my plan, when I add it to Term 2, then the course appears in my Term 2 plan.
+* Given a course that is not currently in my plan, when I add it to Term 1, then the course appears in my Term 1 plan.
 
-- Given a course that already exists in my plan, when I attempt to add the same course again, then the operation fails and the course is not added a second time.
+* Given a course that is not currently in my plan, when I add it to Term 2, then the course appears in my Term 2 plan.
+
+#### Error Criteria
+
+* Given a course that already exists in my plan, when I attempt to add the same course again, then the operation reports an error outcome and the course is not added a second time.
+
 
 ### Story 4: View and Remove Planned Courses
 
-As a UBC student, I want to view and remove courses from my term plans so that I can adjust my course selections as my plans change.
+#### Statement
 
-**Acceptance Criteria**
+> As a UBC student, I want to view and remove courses from my term plans so that I can adjust my course selections as my plans change.
 
-- Given that I have courses saved in both Term 1 and Term 2, when I view a specific term, then the system displays only the courses assigned to that term.
+#### Success Criteria
 
-- Given a course that is currently included in a term plan, when I remove it, then the course no longer appears in that plan.
+* Given that I have courses saved in both Term 1 and Term 2, when I view a specific term, then the system returns only the courses assigned to that term.
 
-- Given a course that is not currently included in the selected term plan, when I attempt to remove it, then the operation fails and the plan remains unchanged.
+* Given a course that is currently included in a term plan, when I remove it from that term, then the course no longer appears in that term plan.
+
+#### Error Criteria
+
+* Given a course that is not currently included in the selected term plan, when I attempt to remove it, then the operation reports an error outcome and the plan remains unchanged.
