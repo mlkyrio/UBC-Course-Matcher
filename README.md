@@ -88,3 +88,34 @@ These user stories are prioritized because generating practical course recommend
 #### Error Criteria
 
 * Given a course that is not currently included in the selected term plan, when I attempt to remove it, then the operation reports an error outcome and the plan remains unchanged.
+
+### Story 5: Automatically Save Course Plans
+
+#### Statement
+
+> As a UBC student, I want my term plans to be saved automatically when I change them so that I do not lose my course selections when the application closes.
+
+#### Success Criteria
+
+* Given that I successfully add a course to or remove a course from a term plan, when the change is accepted, then the system saves both term plans with their current courses and term assignments.
+
+#### Error Criteria
+
+* Given that the system cannot write the saved data, when it attempts to save my term plans, then the operation reports an error outcome and does not report that saving succeeded.
+
+
+### Story 6: Restore Saved Course Plans
+
+#### Statement
+
+> As a UBC student, I want my saved term plans to be restored when the application starts so that I can continue planning without adding my courses again.
+
+#### Success Criteria
+
+* Given valid saved course plans, when the application starts, then the system restores all saved courses to their respective Term 1 or Term 2 plans.
+
+* Given that no save file exists, when the application starts, then the system starts with empty term plans.
+
+#### Error Criteria
+
+* Given saved data that cannot be read, is malformed, or violates the course plan rules, when the application attempts to restore it, then the operation reports an error outcome and refuses to restore the invalid data.
