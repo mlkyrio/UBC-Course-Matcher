@@ -1,5 +1,3 @@
-import { type Result } from "./result";
-
 /**
  * A single course.
  *
@@ -8,119 +6,145 @@ import { type Result } from "./result";
  * - name is not empty
  * - 1 <= workload <= 5
  * - 1 <= groupWork <= 5
- */
-
-export type Course = {
-	code: string;
-	name: string;
-	workload: number;
-	groupWork: number;
-	hasFinalExam: boolean;
-	mandatoryAttendance: boolean;
-};
-
-/**
- * Creates a new course
+ *
+ * Creates a new Course.
  *
  * Preconditions:
  * - None
  *
  * Postconditions:
- * - Any returned Course satisfies the Course invariants.
+ * - The created Course satisfies the Course invariants.
  *
  * @param code the course code
  * @param name the course name
- * @param workload the amount of workload of the course, between 1-5, 1 the very light, 5 is very heavy
- * @param groupWork the amount of group work in the course, 1 the very light, 5 is very heavy
- * @param hasFinalExam true if the course has final exam, otherwise false
- * @param mandatoryAttendance true if the course has mandatory attendance, otherwise false
- * @returns {Result<Course, string>} Create a new course, or an error if invariants are violated
+ * @param workload the amount of workload, between 1-5
+ * @param groupWork the amount of group work, between 1-5
+ * @param hasFinalExam true if the course has a final exam, otherwise false
+ * @param mandatoryAttendance true if attendance is mandatory, otherwise false
+ * @throws Error if code or name is empty, or workload or groupWork is outside 1-5
  */
 
-export function makeCourse(
-	code: string,
-	name: string,
-	workload: number,
-	groupWork: number,
-	hasFinalExam: boolean,
-	mandatoryAttendance: boolean,
-): Result<Course, string> {
-	if (code === "") {
-		return { ok: false, error: "'code' can't be empty value" };
+export class Course {
+	private readonly code: string;
+	private readonly name: string;
+	private readonly workload: number;
+	private readonly groupWork: number;
+	private readonly hasFinalExam: boolean;
+	private readonly mandatoryAttendance: boolean;
+
+	public constructor(
+		code: string,
+		name: string,
+		workload: number,
+		groupWork: number,
+		hasFinalExam: boolean,
+		mandatoryAttendance: boolean,
+	) {
+		if (code === "") {
+			throw new Error("'code' can't be empty value");
+		}
+
+		if (name === "") {
+			throw new Error("'name' can't be empty value");
+		}
+
+		if (workload < 1 || workload > 5) {
+			throw new Error("'workload' should be between 1-5");
+		}
+
+		if (groupWork < 1 || groupWork > 5) {
+			throw new Error("'groupWork' should be between 1-5");
+		}
+
+		this.code = code;
+		this.name = name;
+		this.workload = workload;
+		this.groupWork = groupWork;
+		this.hasFinalExam = hasFinalExam;
+		this.mandatoryAttendance = mandatoryAttendance;
 	}
 
-	if (name === "") {
-		return { ok: false, error: "'name' can't be empty value" };
+	public getCode(): string {
+		return this.code;
 	}
 
-	if (workload < 1 || workload > 5) {
-		return { ok: false, error: "'workload' should be between 1-5" };
+	public getName(): string {
+		return this.name;
 	}
 
-	if (groupWork < 1 || groupWork > 5) {
-		return { ok: false, error: "'groupWork' should be between 1-5" };
+	public getWorkload(): number {
+		return this.workload;
 	}
 
-	return {
-		ok: true,
-		value: {
-			code: code,
-			name: name,
-			workload: workload,
-			groupWork: groupWork,
-			hasFinalExam: hasFinalExam,
-			mandatoryAttendance: mandatoryAttendance,
-		},
-	};
+	public getGroupWork(): number {
+		return this.groupWork;
+	}
+
+	public getHasFinalExam(): boolean {
+		return this.hasFinalExam;
+	}
+
+	public getMandatoryAttendance(): boolean {
+		return this.mandatoryAttendance;
+	}
 }
 
 /**
- * The user preference
+ * The user's course preferences.
  *
  * INVARIANTS:
  * - 1 <= preferredWorkload <= 5
- */
-
-export type Preferences = {
-	preferredWorkload: number;
-	avoidGroupWork: boolean;
-	avoidFinalExam: boolean;
-	avoidMandatoryAttendance: boolean;
-};
-
-/**
- * Creates a new user preference
+ *
+ * Creates a new Preferences object.
  *
  * Preconditions:
  * - None
  *
  * Postconditions:
- * - Any returned Preference satisfies the Preferences invariants.
+ * - The created Preferences satisfies the Preferences invariants.
  *
- * @param preferredWorkload the preferred workload, between 1-5, 1 the very light, 5 is very heavy
- * @param avoidGroupWork prefer avoid group work or not
- * @param avoidFinalExam prefer avoid final exam or not
- * @param avoidMandatoryAttendance prefer avoid mandatory attendance or not
- * @returns {Result<Preferences, string>} Create a new user preference, or an error if invariant is violated
+ * @param preferredWorkload the preferred workload, between 1-5
+ * @param avoidGroupWork true if the user wants to avoid group work
+ * @param avoidFinalExam true if the user wants to avoid final exams
+ * @param avoidMandatoryAttendance true if the user wants to avoid mandatory attendance
+ * @throws Error if preferredWorkload is outside 1-5
  */
 
-export function makePreferences(
-	preferredWorkload: number,
-	avoidGroupWork: boolean,
-	avoidFinalExam: boolean,
-	avoidMandatoryAttendance: boolean,
-): Result<Preferences, string> {
-	if (preferredWorkload < 1 || preferredWorkload > 5) {
-		return { ok: false, error: "'preferredWorkload' should be between 1-5" };
+export class Preferences {
+	private readonly preferredWorkload: number;
+	private readonly avoidGroupWork: boolean;
+	private readonly avoidFinalExam: boolean;
+	private readonly avoidMandatoryAttendance: boolean;
+
+	public constructor(
+		preferredWorkload: number,
+		avoidGroupWork: boolean,
+		avoidFinalExam: boolean,
+		avoidMandatoryAttendance: boolean,
+	) {
+		if (preferredWorkload < 1 || preferredWorkload > 5) {
+			throw new Error("'preferredWorkload' should be between 1-5");
+		}
+
+		this.preferredWorkload = preferredWorkload;
+		this.avoidGroupWork = avoidGroupWork;
+		this.avoidFinalExam = avoidFinalExam;
+		this.avoidMandatoryAttendance = avoidMandatoryAttendance;
 	}
 
-	return {
-		ok: true,
-		value: {
-			preferredWorkload: preferredWorkload,
-			avoidGroupWork: avoidGroupWork,
-			avoidFinalExam: avoidFinalExam,
-			avoidMandatoryAttendance: avoidMandatoryAttendance,
-		},
-	};
+	public getPreferredWorkload(): number {
+		return this.preferredWorkload;
+	}
+
+	public getAvoidGroupWork(): boolean {
+		return this.avoidGroupWork;
+	}
+
+	public getAvoidFinalExam(): boolean {
+		return this.avoidFinalExam;
+	}
+
+	public getAvoidMandatoryAttendance(): boolean {
+		return this.avoidMandatoryAttendance;
+	}
 }

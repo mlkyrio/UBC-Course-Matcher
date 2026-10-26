@@ -1,141 +1,138 @@
 import type { Course } from "./course";
-import type { Result } from "./result";
 
 /**
- * A Term consist term1 and term2
- *
+ * A term can be either TERM1 or TERM2.
  */
-
 export type Term = "TERM1" | "TERM2";
 
 /**
- * A user's course plan.
- *
- *
+ * A course assigned to a specific term.
  */
-
 export type PlannedCourse = {
 	course: Course;
 	term: Term;
 };
 
 /**
- * A course plan
- *
- * Operations:
- * - addCourse: add a course to a specific term
- * - removeCourse: remove a course from specific term
- * - getCoursesForTerm: Show all the courses in the specific term
+ * A user's course plan containing courses for Term 1 and Term 2.
  *
  * INVARIANT:
- *  - No two planned courses have the same course code.
+ * - No two planned courses have the same course code.
  *
+ * Creates a new empty CoursePlan.
+ *
+ * Preconditions:
+ * - None
+ *
+ * Postconditions:
+ * - The created CoursePlan is empty and satisfies the CoursePlan invariant.
  */
 
-export type CoursePlan = {
-	/**
-	 * Add a course into the specific term
-	 *
-	 * Preconditions:
-	 *  - The input course satisfies the Course invariants
-	 *
-	 * Postconditions:
-	 *  - Any returned CoursePlan satisfies the CoursePlan invariants.
-	 *
-	 * @param course The course to add to the term
-	 * @param term The specific term
-	 * @returns {Result<CoursePlan, string>} A new CoursePlan with the course added, or an error if a course with the same code already exists.
-	 */
+export class CoursePlan {
+	private readonly plannedCourses: PlannedCourse[];
 
-	addCourse(course: Course, term: Term): Result<CoursePlan, string>;
+	public constructor() {
+		this.plannedCourses = [];
+	}
 
 	/**
-	 * Remove a course from the specific term
-	 *
-	 * Preconditions:
-	 *  - None
-	 *
-	 * Postconditions:
-	 * - Any returned CoursePlan satisfies the CoursePlan invariants.
-	 *
-	 * @param courseCode The code of the course to remove
-	 * @param term The specific term
-	 * @returns {Result<CoursePlan, string>} A new CoursePlan with the course removed, or an error if the course cannot be found in the selected term.
-	 */
-
-	removeCourse(courseCode: string, term: Term): Result<CoursePlan, string>;
-
-	/**
-	 * Return an array of courses in the specific term
+	 * Returns all courses assigned to the specified term.
 	 *
 	 * Preconditions:
 	 * - None
 	 *
-	 * @param term The specific term
-	 * @returns The courses in the chosen term
+	 * Postconditions:
+	 * - The CoursePlan remains unchanged.
+	 *
+	 * @param term The selected term
+	 * @returns An array of courses in the selected term
 	 */
-
-	getCoursesForTerm(term: Term): Course[];
-};
-
-/**
- * Creates a new empty course plan.
- *
- * Preconditions:
- *  - None
- *
- * Postconditions:
- *  - The returned CoursePlan satisfies the CoursePlan invariants.
- *
- * @returns A new empty course plan.
- *
- */
-export function makeCoursePlan(): CoursePlan {
-	return withCourses([]);
-}
-
-function withCourses(plannedCourses: PlannedCourse[]): CoursePlan {
-	return {
-		addCourse: function (course: Course, term: Term): Result<CoursePlan, string> {
-			for (const n of plannedCourses) {
-				if (course.code === n.course.code) {
-					return { ok: false, error: "No two planned courses have the same course code." };
-				}
+	public getCoursesForTerm(term: Term): Course[] {
+		const resultCourses: Course[] = [];
+		for (const n of this.plannedCourses) {
+			if (n.term === term) {
+				resultCourses.push(n.course);
 			}
+		}
 
-			const newPlannedCourses: PlannedCourse[] = plannedCourses.map((n: PlannedCourse) => n);
+		return resultCourses;
+	}
 
-			const planned: PlannedCourse = { course: course, term: term };
-
-			newPlannedCourses.push(planned);
-
-			return { ok: true, value: withCourses(newPlannedCourses) };
-		},
-
-		removeCourse: function (courseCode: string, term: Term): Result<CoursePlan, string> {
-			for (const n of plannedCourses) {
-				if (n.term === term) {
-					if (n.course.code === courseCode) {
-						const newCourseSchedule = plannedCourses.filter((k: PlannedCourse) => k.course.code !== courseCode);
-						return { ok: true, value: withCourses(newCourseSchedule) };
-					}
-				}
+	/**
+	 * Adds a course to the specified term.
+	 *
+	 * Preconditions:
+	 * - The input course satisfies the Course invariants.
+	 *
+	 * Postconditions:
+	 * - The course is added to the selected term if successful.
+	 * - The CoursePlan invariant is preserved.
+	 *
+	 * @param course The course to add
+	 * @param term The selected term
+	 * @throws Error if a course with the same code already exists in the plan
+	 */
+	public addCourse(course: Course, term: Term): void {
+		for (const n of this.plannedCourses) {
+			if (course.getCode() === n.course.getCode()) {
+				throw new Error("No two planned courses have the same course code.");
 			}
+		}
 
-			return {
-				ok: false,
-				error: "Course is not in the selected term.",
-			};
-		},
+		const planned: PlannedCourse = { course: course, term: term };
 
-		getCoursesForTerm: function (term: Term): Course[] {
-			const resultCourses = [];
-			for (const n of plannedCourses) {
-				if (n.term === term) {
-					resultCourses.push(n.course);
-				}
+		this.plannedCourses.push(planned);
+	}
+
+	/**
+	 * Removes a course from the specified term.
+	 *
+	 * Preconditions:
+	 * - None
+	 *
+	 * Postconditions:
+	 * - The course is removed from the selected term if found.
+	 * - The CoursePlan invariant is preserved.
+	 * - The CoursePlan remains unchanged if the course is not found.
+	 *
+	 * @param courseCode The code of the course to remove
+	 * @param term The selected term
+	 * @throws Error if the course is not found in the selected term
+	 */
+	public removeCourse(courseCode: string, term: Term): void {
+		for (let i = 0; i < this.plannedCourses.length; i++) {
+			const n = this.plannedCourses[i];
+
+			if (n.term === term && n.course.getCode() === courseCode) {
+				this.plannedCourses.splice(i, 1);
+				return;
 			}
-			return resultCourses;
-		},
-	};
+		}
+
+		throw new Error("Course is not in the selected term.");
+	}
+
+	/**
+	 * Calculates the total workload of courses in the specified term.
+	 *
+	 * Preconditions:
+	 * - None
+	 *
+	 * Postconditions:
+	 * - The CoursePlan remains unchanged.
+	 *
+	 * @param term The selected term
+	 * @returns The sum of workload values in the selected term,
+	 * or 0 if the term contains no courses
+	 */
+	public getTotalWorkloadForTerm(term: Term): number {
+		const arr = this.plannedCourses.filter((n: PlannedCourse) => n.term === term);
+
+		let res = 0;
+		for (const n of arr) {
+			res = res + n.course.getWorkload();
+		}
+
+		return res;
+	}
 }
