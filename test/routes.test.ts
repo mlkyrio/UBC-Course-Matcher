@@ -1,0 +1,401 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+import { Course } from "../src/course";
+import { dispatch } from "../src/server/framework/router";
+import { routes } from "../src/server/routes";
+import { saveCoursePlan, startService } from "../src/server/service";
+
+const cpsc110: Course = new Course("CPSC 110", "Computation, Programs, and Programming", 4, 2, true, false);
+
+const math200: Course = new Course("MATH 200", "Calculus III", 5, 5, true, true);
+
+const engl110: Course = new Course("ENGL 110", "Approaches to Literature", 3, 2, false, false);
+
+//const cpsc121: Course = new Course("CPSC 121", "Models of Computation", 3, 2, false, false);
+
+async function makeSavePath(): Promise<string> {
+	const dir = await mkdtemp(join(tmpdir(), "course-matcher-"));
+	return join(dir, "courses.json");
+}
+
+describe("GET /courses", () => {
+	test("returns courses for TERM1", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		const response = await dispatch(routes, service, "GET", "/courses?term=TERM1", undefined);
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ courses: [], totalWorkload: 0 });
+	});
+
+	test("rejects invalid term", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		const response = await dispatch(routes, service, "GET", "/courses?term=TERMx", undefined);
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "term must be TERM1 or TERM2",
+		});
+	});
+
+	test("return actual courses", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		const response = await dispatch(routes, service, "GET", "/courses?term=TERM1", undefined);
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ courses: [cpsc110], totalWorkload: 4 });
+	});
+
+	test("calculates total workload for multiple courses", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM1");
+		const response = await dispatch(routes, service, "GET", "/courses?term=TERM1", undefined);
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ courses: [cpsc110, math200], totalWorkload: 9 });
+	});
+});
+
+describe("POST /courses", () => {
+	test("successfully adds a course", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses?", body);
+
+		expect(response.status).to.equal(201);
+		expect(response.body).to.deep.equal({
+			message: "Course added successfully",
+		});
+
+		const courses = service.coursePlan.getCoursesForTerm("TERM1");
+
+		expect(courses).to.have.length(1);
+		expect(courses[0].getCode()).to.equal("CPSC110");
+	});
+
+	test("rejects duplicate course codes with 409", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const body = {
+			code: "CPSC 110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(409);
+		expect(response.body).to.deep.equal({
+			error: "Course already exists",
+		});
+	});
+
+	test("rejects invalid request body with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = [
+			{
+				code: "CPSC 110",
+				name: "Programming",
+				workload: 4,
+				groupWork: 2,
+				hasFinalExam: true,
+				mandatoryAttendance: false,
+				term: "TERM1",
+			},
+		];
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid request body",
+		});
+	});
+
+	test("rejects invalid field types with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC 110",
+			name: "Programming",
+			workload: true,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid course workload",
+		});
+	});
+
+	test("rejects invalid term with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC 110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "IDK",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid term",
+		});
+	});
+
+	test("persists added courses after restarting the service", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		await dispatch(routes, service, "POST", "/courses?", body);
+
+		const service2 = await startService(savePath);
+		expect(service2.coursePlan.getCoursesForTerm("TERM1")[0].getCode()).to.equal("CPSC110");
+	});
+});
+
+describe("DELETE /courses/:code", () => {
+	test("successfully removes a course", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const response = await dispatch(routes, service, "DELETE", "/courses/CPSC%20110?term=TERM1", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			message: "Course removed successfully",
+		});
+
+		expect(service.coursePlan.getCoursesForTerm("TERM1").length).to.equal(0);
+	});
+
+	test("rejects invalid term with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const response = await dispatch(routes, service, "DELETE", "/courses/CPSC%20110?term=TERMx", undefined);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "term must be TERM1 or TERM2",
+		});
+	});
+
+	test("returns 404 when course does not exist", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const response = await dispatch(routes, service, "DELETE", "/courses/CPSC%20121?term=TERM1", undefined);
+
+		expect(response.status).to.equal(404);
+		expect(response.body).to.deep.equal({
+			error: "Course does not exists",
+		});
+	});
+
+	test("persists removal after restarting the service", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		await saveCoursePlan(service);
+
+		await dispatch(routes, service, "DELETE", "/courses/CPSC%20110?term=TERM1", undefined);
+
+		const service2 = await startService(savePath);
+		expect(service2.coursePlan.getCoursesForTerm("TERM1").length).to.equal(0);
+	});
+});
+
+describe("POST /recommendations", () => {
+	test("returns empty matches when term has no courses", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [],
+		});
+	});
+
+	test("returns ranked courses based on preferences", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [
+				{ course: engl110, score: 20 },
+				{ course: cpsc110, score: 19 },
+			],
+		});
+	});
+
+	test("rejects invalid request body with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+
+		const body = [
+			{
+				term: "TERM1",
+				preferredWorkload: 3,
+				avoidGroupWork: true,
+				avoidFinalExam: false,
+				avoidMandatoryAttendance: true,
+			},
+		];
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid request body",
+		});
+	});
+
+	test("rejects invalid preference types with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: "idk",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid avoidMandatoryAttendance",
+		});
+	});
+
+	test("rejects preferredWorkload outside 1-5 with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 10,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid preferences",
+		});
+	});
+
+	test("rejects invalid term with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+
+		const body = {
+			term: "TERMx",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid term",
+		});
+	});
+});

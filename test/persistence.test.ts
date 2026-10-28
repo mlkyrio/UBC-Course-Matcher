@@ -10,8 +10,6 @@ const cpsc110: Course = new Course("CPSC 110", "Computation, Programs, and Progr
 
 const math200: Course = new Course("MATH 200", "Calculus III", 4, 1, true, false);
 
-const engl110: Course = new Course("ENGL 110", "Approaches to Literature", 3, 2, false, false);
-
 // Create a separate temporary file for each test
 async function makeSavePath(): Promise<string> {
 	const dir = await mkdtemp(join(tmpdir(), "course-matcher-"));

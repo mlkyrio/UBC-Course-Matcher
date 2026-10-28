@@ -6,7 +6,7 @@ This describes the REST framework in `src/server/framework/`. It is the same fra
 |---|---|
 | `router.ts` | The request and response types, route matching, and `dispatch`, which turns a URL into a handler call. |
 | `server.ts` | The HTTP listener. It reads requests, calls `dispatch`, and writes JSON back. It also handles CORS and static files. |
-
+ 
 Three files around it are yours:
 
 | File | What it does |

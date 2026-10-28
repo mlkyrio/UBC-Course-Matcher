@@ -1,5 +1,5 @@
-import { CoursePlan } from "../coursePlan";
 import { Course } from "../course";
+import { CoursePlan } from "../coursePlan";
 import { readJsonFile, writeJsonFile } from "./persistence";
 
 /**
@@ -94,9 +94,7 @@ function parseSavedCourse(item: unknown): Course {
 		throw new Error("Invalid course mandatoryAttendance");
 	}
 
-	return new Course(item.code, item.name, item.workload, item.groupWork, item.hasFinalExam, item.mandatoryAttendance)
-
-
+	return new Course(item.code, item.name, item.workload, item.groupWork, item.hasFinalExam, item.mandatoryAttendance);
 }
 
 /**
@@ -143,5 +141,5 @@ export async function startService(savePath: string = "data/courses.json"): Prom
 		coursePlan.addCourse(course, "TERM2");
 	}
 
-	return {name: "210-project", coursePlan: coursePlan, savePath: savePath}
+	return { name: "210-project", coursePlan: coursePlan, savePath: savePath };
 }
