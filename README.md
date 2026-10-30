@@ -119,3 +119,41 @@ These user stories are prioritized because generating practical course recommend
 #### Error Criteria
 
 * Given saved data that cannot be read, is malformed, or violates the course plan rules, when the application attempts to restore it, then the operation reports an error outcome and refuses to restore the invalid data.
+
+### Story 7: View Course Plans by Term
+
+#### Statement
+
+> As a UBC student, I want to select a term and view my planned courses and total workload on the website so that I can easily understand my course plan for each term.
+
+#### Success Criteria
+
+* Given that I have courses planned for Term 1 or Term 2, when I select a term on the website, then the system displays all courses in that term, including their course codes, names, and workload values.
+
+* Given that I select a term, when the course plan is displayed, then the system shows the total workload of all courses in the selected term.
+
+* Given that the selected term contains no courses, when I view that term, then the system displays an empty course list with a total workload of 0.
+
+#### Error Criteria
+
+* Given that the system cannot retrieve the course plan, when I attempt to view a term, then the website displays an error message instead of incorrectly reporting that the courses were loaded successfully.
+
+### Story 8: View Ranked Course Recommendations
+
+#### Statement
+
+> As a UBC student, I want to enter my course preferences and view ranked recommendations on the website so that I can identify which courses in my current plan best match my preferences.
+
+#### Success Criteria
+
+* Given that I have courses in my term plan, when I select a term and submit valid preferences, then the system displays the courses in that term ranked from highest to lowest recommendation score.
+
+* Given that the recommendation results are available, when they are displayed, then each result includes the course code, course name, and recommendation score.
+
+* Given that the selected term contains no courses, when I request recommendations, then the website displays a message indicating that no recommendations are available.
+
+#### Error Criteria
+
+* Given that I enter invalid preferences, when I attempt to request recommendations, then the website displays an appropriate error message instead of showing invalid results.
+
+* Given that the recommendation request fails, when the website attempts to retrieve the results, then the system reports the error rather than incorrectly displaying a successful recommendation result.
