@@ -101,7 +101,12 @@ export async function addCourseHandler(request: HttpRequest, service: AppService
 		return fail(409, "Course already exists");
 	}
 
-	await saveCoursePlan(service);
+	try {
+		await saveCoursePlan(service);
+	} catch {
+		return fail(500, "Failed to save course plan");
+	}
+
 	return respond(201, {
 		message: "Course added successfully",
 	});
@@ -119,10 +124,15 @@ export async function removeCourseHandler(request: HttpRequest, service: AppServ
 	try {
 		service.coursePlan.removeCourse(code, term);
 	} catch {
-		return fail(404, "Course does not exists");
+		return fail(404, "Course does not exist");
 	}
 
-	await saveCoursePlan(service);
+	try {
+		await saveCoursePlan(service);
+	} catch {
+		return fail(500, "Failed to save course plan");
+	}
+
 	return respond(200, {
 		message: "Course removed successfully",
 	});

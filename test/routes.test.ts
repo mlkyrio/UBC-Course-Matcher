@@ -1,6 +1,6 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { Course } from "../src/course";
 import { dispatch } from "../src/server/framework/router";
@@ -197,6 +197,30 @@ describe("POST /courses", () => {
 		const service2 = await startService(savePath);
 		expect(service2.coursePlan.getCoursesForTerm("TERM1")[0].getCode()).to.equal("CPSC110");
 	});
+
+	test("returns 500 when saving fails", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.savePath = dirname(savePath);
+
+		const body = {
+			code: "CPSC110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses?", body);
+
+		expect(response.status).to.equal(500);
+		expect(response.body).to.deep.equal({
+			error: "Failed to save course plan",
+		});
+	});
 });
 
 describe("DELETE /courses/:code", () => {
@@ -240,7 +264,7 @@ describe("DELETE /courses/:code", () => {
 
 		expect(response.status).to.equal(404);
 		expect(response.body).to.deep.equal({
-			error: "Course does not exists",
+			error: "Course does not exist",
 		});
 	});
 
@@ -255,6 +279,20 @@ describe("DELETE /courses/:code", () => {
 
 		const service2 = await startService(savePath);
 		expect(service2.coursePlan.getCoursesForTerm("TERM1").length).to.equal(0);
+	});
+
+	test("returns 500 when saving fails", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		service.savePath = dirname(savePath);
+
+		const response = await dispatch(routes, service, "DELETE", "/courses/CPSC%20110?term=TERM1", undefined);
+		expect(response.status).to.equal(500);
+		expect(response.body).to.deep.equal({
+			error: "Failed to save course plan",
+		});
 	});
 });
 

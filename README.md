@@ -120,40 +120,42 @@ These user stories are prioritized because generating practical course recommend
 
 * Given saved data that cannot be read, is malformed, or violates the course plan rules, when the application attempts to restore it, then the operation reports an error outcome and refuses to restore the invalid data.
 
-### Story 7: View Course Plans by Term
+### Story 7: Search Courses in Term Plans
 
 #### Statement
 
-> As a UBC student, I want to select a term and view my planned courses and total workload on the website so that I can easily understand my course plan for each term.
+> As a UBC student, I want to search for courses in my term plans by course code or name so that I can quickly find specific courses without manually browsing through both term plans.
 
 #### Success Criteria
 
-* Given that I have courses planned for Term 1 or Term 2, when I select a term on the website, then the system displays all courses in that term, including their course codes, names, and workload values.
+* Given that I have courses saved in my term plans, when I enter a course code or name in the search field, then the system displays all matching courses from both Term 1 and Term 2.
 
-* Given that I select a term, when the course plan is displayed, then the system shows the total workload of all courses in the selected term.
+* Given that multiple courses match my search, when the results are displayed, then the system shows each matching course along with its assigned term.
 
-* Given that the selected term contains no courses, when I view that term, then the system displays an empty course list with a total workload of 0.
+* Given that no courses match my search, when I view the search results, then the website displays a message indicating that no matching courses were found.
+
+* Given that I clear the search field, when the search is updated, then the website displays all planned courses again.
 
 #### Error Criteria
 
-* Given that the system cannot retrieve the course plan, when I attempt to view a term, then the website displays an error message instead of incorrectly reporting that the courses were loaded successfully.
+* Given that the system cannot retrieve the saved course plans, when I attempt to search for courses, then the website displays an appropriate error message instead of incorrectly reporting that no matching courses exist.
 
-### Story 8: View Ranked Course Recommendations
+### Story 8: Filter Recommendations by Minimum Score
 
 #### Statement
 
-> As a UBC student, I want to enter my course preferences and view ranked recommendations on the website so that I can identify which courses in my current plan best match my preferences.
+> As a UBC student, I want to filter course recommendations by a minimum match score so that I can focus on courses that meet my preferred level of compatibility.
 
 #### Success Criteria
 
-* Given that I have courses in my term plan, when I select a term and submit valid preferences, then the system displays the courses in that term ranked from highest to lowest recommendation score.
+* Given that the system has generated course recommendations, when I enter a valid minimum match score, then the website displays only courses with recommendation scores greater than or equal to that value.
 
-* Given that the recommendation results are available, when they are displayed, then each result includes the course code, course name, and recommendation score.
+* Given that multiple courses satisfy the minimum score, when the filtered results are displayed, then the courses remain ranked from highest to lowest recommendation score.
 
-* Given that the selected term contains no courses, when I request recommendations, then the website displays a message indicating that no recommendations are available.
+* Given that no courses meet the minimum score, when I apply the filter, then the website displays a message indicating that no recommendations match the selected threshold.
+
+* Given that I remove the minimum score filter, when the recommendation list is updated, then all original recommendations are displayed again.
 
 #### Error Criteria
 
-* Given that I enter invalid preferences, when I attempt to request recommendations, then the website displays an appropriate error message instead of showing invalid results.
-
-* Given that the recommendation request fails, when the website attempts to retrieve the results, then the system reports the error rather than incorrectly displaying a successful recommendation result.
+* Given that I enter an invalid minimum score, such as a negative number or a value greater than 20, when I attempt to apply the filter, then the website displays an appropriate error message and does not apply the invalid filter.
