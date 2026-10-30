@@ -48,7 +48,7 @@ export class Course {
 			throw new Error("'name' can't be empty value");
 		}
 
-		if (workload < 1 || workload > 5) {
+		if (!Number.isFinite(workload) || workload < 1 || workload > 5) {
 			throw new Error("'workload' should be between 1-5");
 		}
 
@@ -122,7 +122,7 @@ export class Preferences {
 		avoidFinalExam: boolean,
 		avoidMandatoryAttendance: boolean,
 	) {
-		if (preferredWorkload < 1 || preferredWorkload > 5) {
+		if (!Number.isFinite(preferredWorkload) || preferredWorkload < 1 || preferredWorkload > 5) {
 			throw new Error("'preferredWorkload' should be between 1-5");
 		}
 
