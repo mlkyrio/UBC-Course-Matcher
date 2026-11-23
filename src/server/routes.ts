@@ -1,5 +1,5 @@
 import { Course, Preferences } from "../course";
-import type { Term } from "../coursePlan";
+import type { PlannedCourse, Term } from "../coursePlan";
 import { calculateScore, rankCourses } from "../recommendation";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import type { AppService } from "./service";
@@ -33,6 +33,18 @@ export const routes: Route<AppService>[] = [
 		method: "POST",
 		pattern: "/courses/:code/match",
 		handler: getCourseMatch,
+	},
+
+	{
+		method: "GET",
+		pattern: "/courses/search",
+		handler: searchCoursesHandler,
+	},
+
+	{
+		method: "POST",
+		pattern: "/recommendations/filter",
+		handler: filterRecommendationsHandler,
 	},
 ];
 
@@ -241,4 +253,92 @@ export function getCourseMatch(request: HttpRequest, service: AppService): HttpR
 	}
 
 	return fail(404, "Course not found");
+}
+
+export function searchCoursesHandler(request: HttpRequest, service: AppService): HttpResponse {
+	const q = request.query.q;
+
+	if (typeof q !== "string") {
+		return fail(400, "Invalid search query");
+	}
+
+	const keyword = q.trim().toLowerCase();
+
+	const matches: PlannedCourse[] = [];
+
+	for (const n of service.coursePlan.getCoursesForTerm("TERM1")) {
+		if (n.getCode().toLowerCase().includes(keyword) || n.getName().toLowerCase().includes(keyword)) {
+			matches.push({ course: n, term: "TERM1" });
+		}
+	}
+
+	for (const n of service.coursePlan.getCoursesForTerm("TERM2")) {
+		if (n.getCode().toLowerCase().includes(keyword) || n.getName().toLowerCase().includes(keyword)) {
+			matches.push({ course: n, term: "TERM2" });
+		}
+	}
+
+	return respond(200, { matches: matches });
+}
+
+export function filterRecommendationsHandler(request: HttpRequest, service: AppService): HttpResponse {
+	const body = request.body;
+
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return fail(400, "Invalid request body");
+	}
+
+	if (!("term" in body) || (body.term !== "TERM1" && body.term !== "TERM2")) {
+		return fail(400, "Invalid term");
+	}
+
+	if (!("preferredWorkload" in body) || typeof body.preferredWorkload !== "number") {
+		return fail(400, "Invalid preferredWorkload");
+	}
+
+	if (!("avoidGroupWork" in body) || typeof body.avoidGroupWork !== "boolean") {
+		return fail(400, "Invalid avoidGroupWork");
+	}
+
+	if (!("avoidFinalExam" in body) || typeof body.avoidFinalExam !== "boolean") {
+		return fail(400, "Invalid avoidFinalExam");
+	}
+
+	if (!("avoidMandatoryAttendance" in body) || typeof body.avoidMandatoryAttendance !== "boolean") {
+		return fail(400, "Invalid avoidMandatoryAttendance");
+	}
+
+	if (!("minScore" in body) || typeof body.minScore !== "number") {
+		return fail(400, "Invalid minScore");
+	}
+
+	if (!Number.isFinite(body.minScore) || body.minScore > 20 || body.minScore < 0) {
+		return fail(400, "Invalid minScore value");
+	}
+
+	const ac = service.coursePlan.getCoursesForTerm(body.term);
+
+	let preference: Preferences;
+	try {
+		preference = new Preferences(
+			body.preferredWorkload,
+			body.avoidGroupWork,
+			body.avoidFinalExam,
+			body.avoidMandatoryAttendance,
+		);
+	} catch {
+		return fail(400, "Invalid preferences");
+	}
+
+	const rc = rankCourses(ac, preference);
+
+	const res = [];
+
+	for (const n of rc) {
+		if (n.score >= body.minScore) {
+			res.push(n);
+		}
+	}
+
+	return respond(200, { matches: res });
 }

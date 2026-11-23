@@ -234,3 +234,132 @@ Example (Invalid preferences):
 ```
 
 The match score operation does not modify the saved course plan.
+
+
+## `GET /courses/search`
+
+Searches for courses in both term plans by course code or name. The search is case-insensitive and supports partial matches.
+
+| | |
+|---|---|
+| Method | `GET` |
+| Path | `/courses/search` |
+| Parameters | Required query parameter `q` (string), representing the search keyword. An empty string is allowed and returns all planned courses. |
+| Success | `200` with `{ "matches": PlannedCourse[] }`. Each match contains a `course` object and its assigned `term` (`"TERM1"` or `"TERM2"`). If no courses match, an empty array is returned. |
+| Failures | `400` when the query parameter `q` is missing. |
+
+Example:
+
+```text
+GET /courses/search?q=CPSC
+```
+
+Example response:
+
+200
+```json
+{
+  "matches": [
+    {
+      "course": {
+        "code": "CPSC 110",
+        "name": "Computation, Programs, and Programming",
+        "workload": 4,
+        "groupWork": 2,
+        "hasFinalExam": true,
+        "mandatoryAttendance": false
+      },
+      "term": "TERM1"
+    }
+  ]
+}
+```
+
+Example (No matching courses):
+
+200
+```json
+{
+  "matches": []
+}
+```
+
+Example (Missing query parameter):
+
+400
+```json
+{
+  "error": "Invalid search query"
+}
+```
+
+The search operation does not modify the saved course plan.
+
+
+## `POST /recommendations/filter`
+
+Filters ranked course recommendations in a specified term by a minimum match score based on the user's preferences.
+
+| | |
+|---|---|
+| Method | `POST` |
+| Path | `/recommendations/filter` |
+| Body | A JSON object containing `term` (`"TERM1"` or `"TERM2"`), `preferredWorkload` (number from 1 to 5), `avoidGroupWork` (boolean), `avoidFinalExam` (boolean), `avoidMandatoryAttendance` (boolean), and `minScore` (number from 0 to 20). |
+| Success | `200` with `{ "matches": CourseMatch[] }`, containing only courses whose scores are greater than or equal to `minScore`, sorted from highest to lowest. If no courses meet the threshold, an empty array is returned. |
+| Failures | `400` when the request body is invalid, required fields have incorrect types, preferences or term are invalid, or `minScore` is outside 0–20. |
+
+Example request body:
+
+```json
+{
+  "term": "TERM1",
+  "preferredWorkload": 3,
+  "avoidGroupWork": true,
+  "avoidFinalExam": false,
+  "avoidMandatoryAttendance": true,
+  "minScore": 19
+}
+```
+
+Example response:
+
+200
+```json
+{
+  "matches": [
+    {
+      "course": {
+        "code": "CPSC 110",
+        "name": "Computation, Programs, and Programming",
+        "workload": 4,
+        "groupWork": 2,
+        "hasFinalExam": true,
+        "mandatoryAttendance": false
+      },
+      "score": 19
+    }
+  ]
+}
+```
+
+Example (No matching recommendations):
+
+200
+```json
+{
+  "matches": []
+}
+```
+
+Example (Invalid minimum score):
+
+400
+```json
+{
+  "error": "Invalid minScore value"
+}
+```
+
+Removing the minimum score filter allows the client to retrieve all recommendations using `POST /recommendations`. The filtering operation does not modify the saved course plan.
+
+

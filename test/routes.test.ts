@@ -13,6 +13,8 @@ const math200: Course = new Course("MATH 200", "Calculus III", 5, 5, true, true)
 
 const engl110: Course = new Course("ENGL 110", "Approaches to Literature", 3, 2, false, false);
 
+const cpsc210 = new Course("CPSC 210", "Software Construction", 4, 2, true, false);
+
 //const cpsc121: Course = new Course("CPSC 121", "Models of Computation", 3, 2, false, false);
 
 async function makeSavePath(): Promise<string> {
@@ -561,6 +563,248 @@ describe("POST /courses/:code/match", () => {
 		expect(response.status).to.equal(400);
 		expect(response.body).to.deep.equal({
 			error: "Invalid preferredWorkload",
+		});
+	});
+});
+
+describe("GET /courses/search", () => {
+	test("searches matching courses from both terms case-insensitively", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(cpsc210, "TERM2");
+		service.coursePlan.addCourse(math200, "TERM1");
+
+		const response = await dispatch(routes, service, "GET", "/courses/search?q=cPsC", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [
+				{ course: cpsc110, term: "TERM1" },
+				{ course: cpsc210, term: "TERM2" },
+			],
+		});
+	});
+
+	test("searches courses by partial course name", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM2");
+
+		const response = await dispatch(routes, service, "GET", "/courses/search?q=lItErAtUrE", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [{ course: engl110, term: "TERM2" }],
+		});
+	});
+
+	test("returns empty matches when no courses match", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM2");
+
+		const response = await dispatch(routes, service, "GET", "/courses/search?q=BIOL", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [],
+		});
+	});
+
+	test("returns all planned courses for an empty search", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM2");
+
+		const response = await dispatch(routes, service, "GET", "/courses/search?q=", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [
+				{ course: cpsc110, term: "TERM1" },
+				{ course: math200, term: "TERM2" },
+			],
+		});
+	});
+
+	test("rejects missing search query with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const response = await dispatch(routes, service, "GET", "/courses/search", undefined);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid search query",
+		});
+	});
+
+	test("trims whitespace from the search query", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM2");
+
+		const response = await dispatch(routes, service, "GET", "/courses/search?q=%20cpsc%20", undefined);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [{ course: cpsc110, term: "TERM1" }],
+		});
+	});
+});
+
+describe("POST /recommendations/filter", () => {
+	test("filters recommendations by minimum score in descending order", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: 19,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [
+				{ course: engl110, score: 20 },
+				{ course: cpsc110, score: 19 },
+			],
+		});
+	});
+
+	test("returns empty matches when no recommendations meet minimum score", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: 20,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [],
+		});
+	});
+
+	test("returns all recommendations when minScore is zero", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+		service.coursePlan.addCourse(engl110, "TERM1");
+		service.coursePlan.addCourse(math200, "TERM1");
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: 0,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({
+			matches: [
+				{ course: engl110, score: 20 },
+				{ course: cpsc110, score: 19 },
+				{ course: math200, score: 8 },
+			],
+		});
+	});
+
+	test("rejects invalid minScore type with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: "high",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid minScore",
+		});
+	});
+
+	test("rejects negative minScore with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: -1,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid minScore value",
+		});
+	});
+
+	test("rejects minScore greater than 20 with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+			minScore: 21,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations/filter", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid minScore value",
 		});
 	});
 });
