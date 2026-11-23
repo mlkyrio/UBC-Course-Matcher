@@ -1,6 +1,6 @@
 import { Course, Preferences } from "../course";
 import type { Term } from "../coursePlan";
-import { rankCourses } from "../recommendation";
+import { calculateScore, rankCourses } from "../recommendation";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import type { AppService } from "./service";
 import { saveCoursePlan } from "./service";
@@ -27,6 +27,12 @@ export const routes: Route<AppService>[] = [
 		method: "POST",
 		pattern: "/recommendations",
 		handler: getRecommendations,
+	},
+
+	{
+		method: "POST",
+		pattern: "/courses/:code/match",
+		handler: getCourseMatch,
 	},
 ];
 
@@ -182,4 +188,57 @@ export function getRecommendations(request: HttpRequest, service: AppService): H
 	const rc = rankCourses(ac, preference);
 
 	return respond(200, { matches: rc });
+}
+
+export function getCourseMatch(request: HttpRequest, service: AppService): HttpResponse {
+	const code = request.params.code;
+	const body = request.body;
+
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return fail(400, "Invalid request body");
+	}
+
+	if (!("preferredWorkload" in body) || typeof body.preferredWorkload !== "number") {
+		return fail(400, "Invalid preferredWorkload");
+	}
+
+	if (!("avoidGroupWork" in body) || typeof body.avoidGroupWork !== "boolean") {
+		return fail(400, "Invalid avoidGroupWork");
+	}
+
+	if (!("avoidFinalExam" in body) || typeof body.avoidFinalExam !== "boolean") {
+		return fail(400, "Invalid avoidFinalExam");
+	}
+
+	if (!("avoidMandatoryAttendance" in body) || typeof body.avoidMandatoryAttendance !== "boolean") {
+		return fail(400, "Invalid avoidMandatoryAttendance");
+	}
+
+	let preference: Preferences;
+	try {
+		preference = new Preferences(
+			body.preferredWorkload,
+			body.avoidGroupWork,
+			body.avoidFinalExam,
+			body.avoidMandatoryAttendance,
+		);
+	} catch {
+		return fail(400, "Invalid preferences");
+	}
+
+	for (const n of service.coursePlan.getCoursesForTerm("TERM1")) {
+		if (n.getCode() === code) {
+			const res2 = calculateScore(n, preference);
+			return respond(200, { score: res2 });
+		}
+	}
+
+	for (const n of service.coursePlan.getCoursesForTerm("TERM2")) {
+		if (n.getCode() === code) {
+			const res2 = calculateScore(n, preference);
+			return respond(200, { score: res2 });
+		}
+	}
+
+	return fail(404, "Course not found");
 }

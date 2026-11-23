@@ -221,6 +221,50 @@ describe("POST /courses", () => {
 			error: "Failed to save course plan",
 		});
 	});
+
+	test("rejects workload outside 1-5 with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC 110",
+			name: "Programming",
+			workload: 10,
+			groupWork: 2,
+			hasFinalExam: true,
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid course data",
+		});
+	});
+
+	test("rejects invalid hasFinalExam with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			code: "CPSC 110",
+			name: "Programming",
+			workload: 4,
+			groupWork: 2,
+			hasFinalExam: "yes",
+			mandatoryAttendance: false,
+			term: "TERM1",
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid hasFinalExam",
+		});
+	});
 });
 
 describe("DELETE /courses/:code", () => {
@@ -434,6 +478,89 @@ describe("POST /recommendations", () => {
 		expect(response.status).to.equal(400);
 		expect(response.body).to.deep.equal({
 			error: "Invalid term",
+		});
+	});
+
+	test("rejects invalid avoidGroupWork with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		const body = {
+			term: "TERM1",
+			preferredWorkload: 3,
+			avoidGroupWork: "yes",
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/recommendations", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid avoidGroupWork",
+		});
+	});
+});
+
+describe("POST /courses/:code/match", () => {
+	test("returns match score for an existing course", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const body = {
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses/CPSC 110/match", body);
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ score: 19 });
+	});
+
+	test("returns 404 when course does not exist", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const body = {
+			preferredWorkload: 3,
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses/MATH 100/match", body);
+
+		expect(response.status).to.equal(404);
+		expect(response.body).to.deep.equal({
+			error: "Course not found",
+		});
+	});
+
+	test("rejects invalid preferences with 400", async () => {
+		const savePath = await makeSavePath();
+		const service = await startService(savePath);
+
+		service.coursePlan.addCourse(cpsc110, "TERM1");
+
+		const body = {
+			preferredWorkload: "Hi",
+			avoidGroupWork: true,
+			avoidFinalExam: false,
+			avoidMandatoryAttendance: true,
+		};
+
+		const response = await dispatch(routes, service, "POST", "/courses/CPSC 110/match", body);
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.deep.equal({
+			error: "Invalid preferredWorkload",
 		});
 	});
 });

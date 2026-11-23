@@ -175,3 +175,62 @@ Example response:
 
 
 The recommendation operation does not modify the saved course plan.
+
+
+## `POST /courses/:code/match`
+
+Calculates the match score for an individual course in either term based on the user's preferences.
+
+| | |
+|---|---|
+| Method | `POST` |
+| Path | `/courses/:code/match`, where `:code` identifies the course to evaluate. |
+| Body | A JSON object containing `preferredWorkload` (number from 1 to 5), `avoidGroupWork` (boolean), `avoidFinalExam` (boolean), and `avoidMandatoryAttendance` (boolean). |
+| Success | `200` with `{ "score": number }`, representing the selected course's match score from 0 to 20. |
+| Failures | `400` when the request body is invalid, required fields have incorrect types, or `preferredWorkload` is outside 1–5; `404` when the course does not exist in either term. |
+
+Example:
+
+```text
+POST /courses/CPSC%20110/match
+```
+
+Example request body:
+
+```json
+{
+  "preferredWorkload": 3,
+  "avoidGroupWork": true,
+  "avoidFinalExam": false,
+  "avoidMandatoryAttendance": true
+}
+```
+
+Example response:
+
+200
+```json
+{
+  "score": 19
+}
+```
+
+Example (Course not found):
+
+404
+```json
+{
+  "error": "Course not found"
+}
+```
+
+Example (Invalid preferences):
+
+400
+```json
+{
+  "error": "Invalid preferredWorkload"
+}
+```
+
+The match score operation does not modify the saved course plan.

@@ -14,27 +14,29 @@ Based on this feedback, I adjusted the focus of the recommendation system: inste
 
 ## User Stories
 
-These user stories are prioritized because generating practical course recommendations is the app's primary purpose, followed by viewing those recommendations, whereas saving and managing courses supports the secondary workflow of course planning.
+These user stories are prioritized because helping students evaluate and compare courses is the app's primary purpose. Checking an individual course's match score comes first, followed by viewing ranked course recommendations, whereas saving and managing courses supports the secondary workflow of course planning.
 
-### Story 1: Receive Course Recommendations
+### Story 1: Check an Individual Course's Match Score
 
 #### Statement
 
-> As a UBC student, I want to receive course recommendations based on my preferences and constraints so that I can find courses that better suit my needs.
+> As a UBC student, I want to check how well an individual course matches my preferences and constraints so that I can evaluate whether the course is suitable for me before adding other courses to my plan.
 
 #### Success Criteria
 
-* Given a set of courses and valid preferences, when I request recommendations, then the system ranks the courses based on how well they match my preferences.
+* Given a course saved in my term plans and valid preferences, when I select the course and request its match score, then the system returns a match score between 0 and 20 for that specific course.
 
-* Given that I want to avoid a final exam or mandatory attendance, when a course has that characteristic, then its match score is reduced.
+* Given that I want to avoid a final exam or mandatory attendance, when the selected course has either characteristic, then its match score is reduced accordingly.
 
-* Given that I want to avoid heavy group work, when a course has a group work level of 3 or higher, then its match score is reduced.
+* Given that I want to avoid heavy group work, when the selected course has a group work level of 3 or higher, then its match score is reduced.
 
-* Given that a course's workload is higher than my preferred workload, when the system calculates its match score, then the score is reduced based on the difference between the course workload and my preferred workload.
+* Given that the selected course's workload is higher than my preferred workload, when the system calculates its match score, then the score is reduced based on the difference between the course workload and my preferred workload.
 
 #### Error Criteria
 
-* Given invalid preference information, when I attempt to create preferences for a recommendation request, then the operation reports an error outcome and recommendations are not generated.
+* Given a course code that does not exist in either term plan, when I request its match score, then the operation reports an error outcome and no match score is returned.
+
+* Given invalid preference information, when I request a course's match score, then the operation reports an error outcome and no match score is returned.
 
 
 ### Story 2: View Recommended Courses

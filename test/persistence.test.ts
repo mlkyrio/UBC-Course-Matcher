@@ -82,4 +82,30 @@ describe("Persistence", () => {
 
 		await expect(startService(savePath)).rejects.toThrow();
 	});
+
+	test("rejects saved course with invalid workload", async () => {
+		const savePath = await makeSavePath();
+
+		await writeJsonFile(savePath, {
+			term1: [
+				{
+					code: "CPSC 110",
+					name: "Programming",
+					workload: "heavy",
+					groupWork: 2,
+					hasFinalExam: true,
+					mandatoryAttendance: false,
+				},
+			],
+			term2: [],
+		});
+
+		await expect(startService(savePath)).rejects.toThrow("Invalid course workload");
+	});
+
+	test("rejects unreadable save path", async () => {
+		const directory = await mkdtemp(join(tmpdir(), "course-matcher-unreadable-"));
+
+		await expect(startService(directory)).rejects.toThrow("could not read");
+	});
 });
