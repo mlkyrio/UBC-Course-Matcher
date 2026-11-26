@@ -767,4 +767,7 @@ select option {
     }
 }
 
-
+#match-section .workload-control {
+    width: 100%;
+    max-width: none;
+}

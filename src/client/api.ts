@@ -147,40 +147,23 @@ export async function fetchCourses(term: "TERM1" | "TERM2"): Promise<Result<Term
 	}
 }
 
-
-export async function removeCourse(
-	code: string,
-	term: "TERM1" | "TERM2"
-): Promise<Result<string>> {
+export async function removeCourse(code: string, term: "TERM1" | "TERM2"): Promise<Result<string>> {
 	try {
-		const response = await fetch(
-			`courses/${encodeURIComponent(code)}?term=${term}`,
-			{
-				method: "DELETE",
-			}
-		);
+		const response = await fetch(`courses/${encodeURIComponent(code)}?term=${term}`, {
+			method: "DELETE",
+		});
 
 		const n: unknown = await response.json();
 
 		if (!response.ok) {
-			if (
-				typeof n === "object" &&
-				n !== null &&
-				"error" in n &&
-				typeof n.error === "string"
-			) {
+			if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
 				return { ok: false, error: n.error };
 			}
 
 			return { ok: false, error: "Invalid server error response" };
 		}
 
-		if (
-			typeof n === "object" &&
-			n !== null &&
-			"message" in n &&
-			typeof n.message === "string"
-		) {
+		if (typeof n === "object" && n !== null && "message" in n && typeof n.message === "string") {
 			return { ok: true, value: n.message };
 		}
 
@@ -189,7 +172,6 @@ export async function removeCourse(
 		return { ok: false, error: "Unable to remove course" };
 	}
 }
-
 
 export type SearchMatch = {
 	course: SavedCourse;
@@ -207,23 +189,14 @@ function isSearchMatch(n: unknown): n is SearchMatch {
 	);
 }
 
-export async function searchCourses(
-	keyword: string
-): Promise<Result<SearchMatch[]>> {
+export async function searchCourses(keyword: string): Promise<Result<SearchMatch[]>> {
 	try {
-		const response = await fetch(
-			`courses/search?q=${encodeURIComponent(keyword)}`
-		);
+		const response = await fetch(`courses/search?q=${encodeURIComponent(keyword)}`);
 
 		const n: unknown = await response.json();
 
 		if (!response.ok) {
-			if (
-				typeof n === "object" &&
-				n !== null &&
-				"error" in n &&
-				typeof n.error === "string"
-			) {
+			if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
 				return { ok: false, error: n.error };
 			}
 
@@ -246,7 +219,6 @@ export async function searchCourses(
 	}
 }
 
-
 export type RecommendationMatch = {
 	course: SavedCourse;
 	score: number;
@@ -268,7 +240,7 @@ function isRecommendationMatch(n: unknown): n is RecommendationMatch {
 
 export async function fetchRecommendations(
 	term: "TERM1" | "TERM2",
-	preferences: MatchPreferences
+	preferences: MatchPreferences,
 ): Promise<Result<RecommendationMatch[]>> {
 	try {
 		const response = await fetch("recommendations", {
@@ -282,12 +254,7 @@ export async function fetchRecommendations(
 		const n: unknown = await response.json();
 
 		if (!response.ok) {
-			if (
-				typeof n === "object" &&
-				n !== null &&
-				"error" in n &&
-				typeof n.error === "string"
-			) {
+			if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
 				return { ok: false, error: n.error };
 			}
 			return { ok: false, error: "Invalid server error response" };
@@ -308,12 +275,10 @@ export async function fetchRecommendations(
 	}
 }
 
-
-
 export async function fetchFilteredRecommendations(
 	term: "TERM1" | "TERM2",
 	preferences: MatchPreferences,
-	minScore: number
+	minScore: number,
 ): Promise<Result<RecommendationMatch[]>> {
 	try {
 		const response = await fetch("recommendations/filter", {
@@ -327,12 +292,7 @@ export async function fetchFilteredRecommendations(
 		const n: unknown = await response.json();
 
 		if (!response.ok) {
-			if (
-				typeof n === "object" &&
-				n !== null &&
-				"error" in n &&
-				typeof n.error === "string"
-			) {
+			if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
 				return { ok: false, error: n.error };
 			}
 			return { ok: false, error: "Invalid server error response" };
@@ -353,6 +313,3 @@ export async function fetchFilteredRecommendations(
 		return { ok: false, error: "Unable to filter recommendations" };
 	}
 }
-
-
-

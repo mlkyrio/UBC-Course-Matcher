@@ -119,7 +119,6 @@ export function renderPlanMessage(
 	message.textContent = text;
 }
 
-
 function createSearchItem(match: SearchMatch): HTMLLIElement {
 	const item = document.createElement("li");
 	item.className = "search-card";
@@ -141,11 +140,7 @@ function createSearchItem(match: SearchMatch): HTMLLIElement {
 	return item;
 }
 
-export function renderSearchResults(
-	matches: SearchMatch[],
-	list: HTMLUListElement,
-	message: HTMLElement
-): void {
+export function renderSearchResults(matches: SearchMatch[], list: HTMLUListElement, message: HTMLElement): void {
 	list.replaceChildren();
 
 	for (const match of matches) {
@@ -159,11 +154,7 @@ export function renderSearchResults(
 	}
 }
 
-
-function createRecommendationItem(
-	match: RecommendationMatch,
-	rank: number
-): HTMLLIElement {
+function createRecommendationItem(match: RecommendationMatch, rank: number): HTMLLIElement {
 	const item = document.createElement("li");
 	item.className = "recommendation-card";
 
@@ -200,12 +191,11 @@ function createRecommendationItem(
 	return item;
 }
 
-
 export function renderRecommendations(
 	matches: RecommendationMatch[],
 	list: HTMLUListElement,
 	message: HTMLElement,
-	emptyMessage = "No courses available in this term."
+	emptyMessage = "No courses available in this term.",
 ): void {
 	list.replaceChildren();
 
