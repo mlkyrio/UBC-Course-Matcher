@@ -1,0 +1,770 @@
+
+/* ==============================
+   1. Global Design
+   ============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    color: #1e293b;
+    background: #f1f5f9;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px clamp(16px, 3vw, 48px);
+    background: linear-gradient(
+        135deg,
+        #f8fafc,
+        #e8f0fc
+    );
+}
+
+/* ==============================
+   2. Full Width Layout
+   ============================== */
+
+main,
+.container,
+.app,
+#app,
+body :has(> .navigation) {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: clamp(20px, 3vw, 40px);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    box-shadow: 0 8px 40px rgba(15, 23, 42, 0.06);
+}
+
+h1 {
+    margin: 0 0 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #0f172a;
+    font-size: clamp(26px, 3vw, 38px);
+    letter-spacing: -1px;
+}
+
+h2 {
+    color: #0f172a;
+    margin: 24px 0;
+    font-size: 24px;
+}
+
+h3 {
+    color: #1e293b;
+}
+
+p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+section[hidden] {
+    display: none !important;
+}
+
+section:not([hidden]) {
+    animation: pageAppear 0.35s ease;
+}
+
+/* ==============================
+   3. Navigation
+   ============================== */
+
+.navigation {
+    display: flex;
+    gap: 8px;
+    padding: 7px;
+    margin-bottom: 32px;
+    border-radius: 14px;
+    background: #f1f5f9;
+}
+
+.navigation button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 14px 12px;
+    background: transparent;
+    color: #64748b;
+    box-shadow: none;
+    font-size: 15px;
+}
+
+.navigation button:hover {
+    background: #e2e8f0;
+    color: #2563eb;
+    transform: none;
+}
+
+.navigation button.active {
+    background: #2563eb;
+    color: white;
+    box-shadow: 0 4px 12px #2563eb25;
+}
+
+/* ==============================
+   4. Inputs and Buttons
+   ============================== */
+
+label {
+    display: block;
+    margin: 18px 0 9px;
+    color: #334155;
+    font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px #3b82f615;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    margin-right: 9px;
+    vertical-align: middle;
+}
+
+button {
+    width: 100%;
+    padding: 14px 20px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(
+        110deg,
+        #2563eb,
+        #3b82f6
+    );
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px #2563eb30;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+    transform: none;
+}
+
+/* ==============================
+   5. Course Cards
+   ============================== */
+
+#course-list,
+#search-results,
+#recommend-results {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.course-card,
+.search-card,
+.recommendation-card {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #0f172a06;
+    transition: transform 0.2s,
+                border-color 0.2s,
+                box-shadow 0.2s;
+    animation: pageAppear 0.35s ease;
+}
+
+.course-card:hover,
+.search-card:hover,
+.recommendation-card:hover {
+    transform: translateY(-3px);
+    border-color: #93c5fd;
+    box-shadow: 0 8px 22px #0f172a0c;
+}
+
+.course-header,
+.recommendation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.course-header h3,
+.recommendation-header h3,
+.search-card h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.course-name {
+    margin: 6px 0;
+    color: #64748b;
+}
+
+.course-details {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.workload-track {
+    height: 7px;
+    border-radius: 20px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.workload-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #60a5fa
+    );
+}
+
+#course-list .remove-button {
+    width: auto;
+    margin: 0;
+    padding: 9px 14px;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    font-size: 13px;
+}
+
+#course-list .remove-button:hover {
+    background: #fee2e2;
+    box-shadow: none;
+}
+
+#total-workload {
+    padding: 18px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #1d4ed8;
+}
+
+/* ==============================
+   6. Search
+   ============================== */
+
+.search-area {
+    padding: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+}
+
+.search-area h2 {
+    margin-top: 0;
+}
+
+.search-card .search-term {
+    display: inline-block;
+    margin: 6px 0 0;
+    padding: 5px 12px;
+    background: #eff6ff;
+    border-radius: 7px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background: #e2e8f0;
+    margin: 28px 0;
+}
+
+/* ==============================
+   7. Recommendations
+   ============================== */
+
+.recommendation-score {
+    font-size: 25px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.recommendation-card:first-child {
+    border-color: #93c5fd;
+    background: #f0f7ff;
+}
+
+/* ==============================
+   8. Messages
+   ============================== */
+
+#message,
+#add-message,
+#plans-message,
+#search-message,
+#recommend-message {
+    color: #2563eb;
+    font-weight: 500;
+    margin-top: 18px;
+}
+
+#message:empty,
+#add-message:empty,
+#plans-message:empty,
+#search-message:empty,
+#recommend-message:empty,
+#search-results:empty,
+#recommend-results:empty,
+#course-list:empty {
+    display: none;
+}
+
+/* ==============================
+   9. Desktop Two-Column Layout
+   ============================== */
+
+@media (min-width: 1000px) {
+    #plans-section:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr)
+                               minmax(0, 1.4fr);
+        column-gap: 32px;
+        align-items: start;
+    }
+
+    #plans-section > h2:first-child {
+        grid-column: 1 / -1;
+    }
+
+    #plans-section > .search-area {
+        grid-column: 1;
+        grid-row: 2 / span 6;
+    }
+
+    #plans-section > hr {
+        display: none;
+    }
+
+    #plans-section > h2:nth-of-type(2),
+    #plans-section > label,
+    #plans-term,
+    #total-workload,
+    #course-list,
+    #plans-message {
+        grid-column: 2;
+    }
+
+    #plans-section > h2:nth-of-type(2) {
+        grid-row: 2;
+        margin-top: 0;
+    }
+
+    #recommend-results {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+/* ==============================
+   10. Responsive Layout
+   ============================== */
+
+@media (max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .navigation {
+        flex-wrap: wrap;
+    }
+
+    .navigation button {
+        flex: 1 1 40%;
+        font-size: 13px;
+    }
+
+    .course-card,
+    .search-card,
+    .recommendation-card {
+        padding: 16px;
+    }
+
+    .search-area {
+        padding: 16px;
+    }
+}
+
+/* ==============================
+   11. Animation
+   ============================== */
+
+@keyframes pageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* ==============================
+   Preferences & Slider
+   ============================== */
+
+.workload-control {
+    width: 100%;
+    max-width: 650px;
+    margin: 20px 0 28px;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    margin: 18px 0 12px;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        #bfdbfe,
+        #3b82f6
+    );
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.range-scale {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 7px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.range-caption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* ==============================
+   Preference Checkboxes
+   ============================== */
+
+label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+label:has(input[type="checkbox"]):hover {
+    background: #f0f7ff;
+    border-color: #93c5fd;
+}
+
+label:has(input[type="checkbox"]:checked) {
+    background: #eff6ff;
+    border-color: #60a5fa;
+    color: #1d4ed8;
+}
+
+input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+}
+
+/* ==============================
+   Modern Select Dropdown
+   ============================== */
+
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+
+    width: 100%;
+    min-height: 50px;
+    padding: 14px 44px 14px 16px;
+
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+select:hover {
+    border-color: #60a5fa;
+}
+
+select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+select option {
+    background: #ffffff;
+    color: #334155;
+}
+
+#match-section,
+#add-course-section {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+
+.filter-area {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    background: #eff6ff;
+}
+
+.filter-area h3 {
+    margin-top: 0;
+    color: #1e40af;
+}
+
+#min-score-value {
+    color: #2563eb;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+#filter-button {
+    background: #ffffff;
+    border: 1px solid #93c5fd;
+    color: #2563eb;
+}
+
+#filter-button:hover {
+    background: #dbeafe;
+    border-color: #2563eb;
+}
+
+#recommend-section > input[type="range"],
+#recommend-section .filter-area {
+    max-width: 850px;
+}
+
+
+/* Recommendations Dashboard */
+
+.recommend-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.recommend-preferences {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.recommend-preferences h3 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+#recommend-section .filter-area {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 28px;
+    border-radius: 18px;
+    background: linear-gradient(
+        145deg,
+        #eff6ff,
+        #f8fafc
+    );
+    border: 1px solid #bfdbfe;
+}
+
+.filter-score-display {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 6px;
+    margin: 32px 0;
+    color: #64748b;
+    font-size: 22px;
+}
+
+#min-score-value {
+    font-size: 56px;
+    font-weight: 750;
+    color: #2563eb;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+}
+
+#recommend-workload,
+#min-score {
+    width: 100%;
+    max-width: none;
+}
+
+#recommend-section .range-scale {
+    margin-top: 4px;
+}
+
+#recommend-section .range-caption {
+    margin-bottom: 24px;
+}
+
+.recommend-output {
+    margin-top: 32px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#recommend-button,
+#filter-button {
+    min-height: 48px;
+}
+
+#filter-button {
+    margin-top: 28px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .recommend-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .recommend-preferences,
+    #recommend-section .filter-area {
+        padding: 18px;
+    }
+}
+
+

@@ -1,12 +1,308 @@
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
-	</head>
-	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
-	</body>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UBC Course Matcher</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>UBC Course Matcher</h1>
+
+    <nav class="navigation">
+        <button id="nav-match" class="active">Match Score</button>
+        <button id="nav-add">Add Course</button>
+        <button id="nav-plans">My Plans</button>
+        <button id="nav-recommend">Recommendations</button>
+        
+    </nav>
+
+    <!-- Story 1: Match Score -->
+
+    
+<section id="match-section">
+    <h2>Check Match Score</h2>
+
+    <label for="course-code">Course Code:</label>
+
+    <input
+        type="text"
+        id="course-code"
+        placeholder="e.g. CPSC 110"
+    >
+
+    <h3>Your Preferences</h3>
+
+    <div class="workload-control">
+        <label for="workload">
+            Preferred Workload (1-5):
+        </label>
+
+        <input
+            type="range"
+            id="workload"
+            min="1"
+            max="5"
+            step="1"
+            value="3"
+        >
+
+        <div class="range-scale">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <span>5</span>
+        </div>
+
+        <div class="range-caption">
+            <span>Very Light</span>
+            <span>Very Heavy</span>
+        </div>
+    </div>
+
+    <label>
+        <input type="checkbox" id="avoid-group">
+        Avoid Group Work
+    </label>
+
+    <label>
+        <input type="checkbox" id="avoid-final">
+        Avoid Final Exams
+    </label>
+
+    <label>
+        <input type="checkbox" id="avoid-attendance">
+        Avoid Mandatory Attendance
+    </label>
+
+    <button id="check-button">Check Match Score</button>
+
+    <p id="message" aria-live="polite"></p>
+</section>
+
+
+    <!-- Story 3: Add Course -->
+
+    <section id="add-course-section" hidden>
+        <h2>Add a Course</h2>
+
+        <label for="add-code">Course Code:</label>
+        <input id="add-code" type="text" placeholder="e.g. CPSC 210">
+
+        <label for="add-name">Course Name:</label>
+        <input id="add-name" type="text" placeholder="e.g. Software Construction">
+
+        <label for="add-workload">Workload (1-5):</label>
+        <input id="add-workload" type="range" min="1" max="5" step="1" value="3">
+
+        <div class="workload-labels">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <span>5</span>
+        </div>
+
+        <label for="add-groupwork">Group Work (1-5):</label>
+        <input id="add-groupwork" type="range" min="1" max="5" step="1" value="3">
+
+        <div class="workload-labels">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <span>5</span>
+        </div>
+
+        <p>
+            <label>
+                <input id="add-final" type="checkbox">
+                Has Final Exam
+            </label>
+        </p>
+
+        <p>
+            <label>
+                <input id="add-attendance" type="checkbox">
+                Mandatory Attendance
+            </label>
+        </p>
+
+        <label for="add-term">Term:</label>
+        <select id="add-term">
+            <option value="TERM1">Term 1</option>
+            <option value="TERM2">Term 2</option>
+        </select>
+
+        <button id="add-button">Add Course</button>
+
+        <p id="add-message" aria-live="polite"></p>
+    </section>
+
+
+
+<section id="plans-section" hidden>
+    <h2>My Course Plans</h2>
+
+    <div class="search-area">
+        <h2>Search Courses</h2>
+        <p>Search across both terms</p>
+
+        <label for="search-input">Course Code or Name:</label>
+
+        <input
+            type="text"
+            id="search-input"
+            placeholder="e.g. CPSC or Calculus"
+        >
+
+        <button id="search-button">Search</button>
+
+        <p id="search-message" aria-live="polite"></p>
+
+        <ul id="search-results"></ul>
+    </div>
+
+    <hr>
+
+    <h2>Browse by Term</h2>
+
+    <label for="plans-term">Select Term:</label>
+
+    <select id="plans-term">
+        <option value="TERM1">Term 1</option>
+        <option value="TERM2">Term 2</option>
+    </select>
+
+    <p id="total-workload"></p>
+
+    <ul id="course-list"></ul>
+
+    <p id="plans-message" aria-live="polite"></p>
+</section>
+
+
+
+<section id="recommend-section" hidden>
+    <h2>Course Recommendations</h2>
+
+    <p>Find the best courses based on your preferences.</p>
+
+    <div class="recommend-layout">
+
+        <div class="recommend-preferences">
+            <h3>Your Preferences</h3>
+
+            <label for="recommend-term">Select Term:</label>
+
+            <select id="recommend-term">
+                <option value="TERM1">Term 1</option>
+                <option value="TERM2">Term 2</option>
+            </select>
+
+            <label for="recommend-workload">
+                Preferred Workload:
+            </label>
+
+            <input
+                type="range"
+                id="recommend-workload"
+                min="1"
+                max="5"
+                step="1"
+                value="3"
+            >
+
+            <div class="range-scale">
+                <span>1</span>
+                <span>2</span>
+                <span>3</span>
+                <span>4</span>
+                <span>5</span>
+            </div>
+
+            <div class="range-caption">
+                <span>Very Light</span>
+                <span>Very Heavy</span>
+            </div>
+
+            <label>
+                <input type="checkbox" id="recommend-group">
+                Avoid Group Work
+            </label>
+
+            <label>
+                <input type="checkbox" id="recommend-final">
+                Avoid Final Exam
+            </label>
+
+            <label>
+                <input type="checkbox" id="recommend-attendance">
+                Avoid Mandatory Attendance
+            </label>
+
+            <button id="recommend-button">
+                Get Recommendations
+            </button>
+        </div>
+
+        <div class="filter-area">
+            <h3>Filter Recommendations</h3>
+
+            <p>
+                Only show courses that meet your minimum
+                match score.
+            </p>
+
+            <div class="filter-score-display">
+                <span id="min-score-value">15</span>
+                <span>/20</span>
+            </div>
+
+            <label for="min-score">
+                Minimum Match Score:
+            </label>
+
+            <input
+                type="range"
+                id="min-score"
+                min="0"
+                max="20"
+                step="1"
+                value="15"
+            >
+
+            <div class="range-scale">
+                <span>0</span>
+                <span>5</span>
+                <span>10</span>
+                <span>15</span>
+                <span>20</span>
+            </div>
+
+            <button id="filter-button">
+                Filter Recommendations
+            </button>
+        </div>
+
+    </div>
+
+    <div class="recommend-output">
+        <h2>Recommended Courses</h2>
+
+        <p id="recommend-message" aria-live="polite"></p>
+
+        <ul id="recommend-results"></ul>
+    </div>
+</section>
+
+
+
+
+
+    <script type="module" src="app.js"></script>
+</body>
 </html>
