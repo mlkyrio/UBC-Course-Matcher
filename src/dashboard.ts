@@ -1,8 +1,8 @@
 import { requireElement } from "./dom";
 import { AddCourseController } from "./ui/addCourseController";
-import { RecommendationController } from "./ui/RecommendationController";
 import { MatchController } from "./ui/matchController";
 import { PlansController } from "./ui/plansController";
+import { RecommendationController } from "./ui/RecommendationController";
 
 export class Dashboard {
 	private readonly navMatch: HTMLButtonElement = requireElement<HTMLButtonElement>("#nav-match");

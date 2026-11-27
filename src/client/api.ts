@@ -8,32 +8,41 @@ export type MatchPreferences = {
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export async function fetchMatchScore(code: string, preferences: MatchPreferences): Promise<Result<number>> {
-	const url = `courses/${encodeURIComponent(code)}/match`;
+	try {
+		const url = `courses/${encodeURIComponent(code)}/match`;
 
-	const response = await fetch(url, {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
-		},
-		body: JSON.stringify(preferences),
-	});
+		const response = await fetch(url, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(preferences),
+		});
 
-	if (!response.ok) {
 		const n: unknown = await response.json();
 
-		if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
-			return { ok: false, error: n.error };
+		if (!response.ok) {
+			if (typeof n === "object" && n !== null && "error" in n && typeof n.error === "string") {
+				return { ok: false, error: n.error };
+			}
+
+			return { ok: false, error: "Invalid server error response" };
 		}
 
-		return { ok: false, error: "Invalid server error response" };
-	}
+		if (
+			typeof n === "object" &&
+			n !== null &&
+			"score" in n &&
+			typeof n.score === "number" &&
+			Number.isFinite(n.score)
+		) {
+			return { ok: true, value: n.score };
+		}
 
-	const n: unknown = await response.json();
-
-	if (typeof n === "object" && n !== null && "score" in n && typeof n.score === "number" && Number.isFinite(n.score)) {
-		return { ok: true, value: n.score };
+		return { ok: false, error: "Invalid server success response" };
+	} catch {
+		return { ok: false, error: "Unable to retrieve match score" };
 	}
-	return { ok: false, error: "Invalid server success response" };
 }
 
 export type CourseData = {

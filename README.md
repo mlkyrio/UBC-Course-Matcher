@@ -168,20 +168,22 @@ These user stories are prioritized because helping students evaluate and compare
 
 The UBC Course Matcher application is divided into four main parts: the model, the server, the API client, and the frontend.
 
-The model contains the core business logic of the application. The `Course` class represents individual courses and their properties, while `Preferences` represents the user's course preferences. The `CoursePlan` class manages courses in different terms, and the recommendation logic calculates match scores and ranks courses based on the user's preferences.
+The model contains the core business logic of the application. The `Course` class represents individual courses and their properties, while `Preferences` represents the user's course preferences. The `CoursePlan` class manages courses in different terms through methods such as `addCourse` and `removeCourse`. The `calculateScore` and `rankCourses` functions calculate match scores and rank courses based on the user's preferences.
 
 The server provides REST API endpoints that allow the frontend to access the application's functionality, including adding, removing, searching, and recommending courses. It also handles input validation, error responses, and the saving and loading of course plans.
 
-The API client in `api.ts` is responsible for communication between the frontend and the server. It sends HTTP requests, validates response data, and returns typed `Result` values so that the frontend can handle both successful and unsuccessful requests.
+The API client in `src/client/api.ts` is responsible for communication between the frontend and the server. Functions such as `fetchMatchScore`, `addCourse`, `searchCourses`, and `fetchFilteredRecommendations` send HTTP requests, validate response data, and return typed `Result` values so that the frontend can handle both successful and unsuccessful requests.
 
 The frontend is organized into a `Dashboard` class and four controller classes:
 
-- `MatchController` handles individual course match score calculations.
+- `MatchController` handles individual course match score requests.
 - `AddCourseController` handles course creation and form submission.
-- `PlansController` handles viewing, removing, and searching for courses.
+- `PlansController` handles viewing, removing, and searching for courses. Its `refreshPlans` method retrieves and displays the courses in the selected term.
 - `RecommendationController` handles ranked and filtered course recommendations.
 
-The `Dashboard` manages navigation between different sections of the application. The controllers manage their own page elements and user interactions, communicate with the API client, and use view functions to display results. The view functions in `courses.ts` are responsible for rendering course information without directly communicating with the server.
+The `Dashboard` manages navigation between different sections of the application through its `showPage` method. It depends on the controllers, which manage their own page elements and user interactions. The controllers depend on the API client for communication with the server and use view functions to display results.
+
+The view functions in `src/client/view.ts` are responsible for rendering course information, search results, and recommendations without directly communicating with the server.
 
 ### Design Strengths
 
@@ -191,18 +193,22 @@ The API client, controllers, and view functions have separate responsibilities. 
 
 **2. High Cohesion and Encapsulation**
 
-Each controller is responsible for a specific part of the application and manages its own page elements and event handlers. For example, `MatchController` handles match score calculations, while `PlansController` handles course plan management. This keeps related functionality together and reduces the number of unrelated responsibilities within each class.
+Each controller is responsible for a specific part of the application and manages its own page elements and event handlers. For example, `MatchController` handles individual match score interactions, while `PlansController` handles course plan management. This keeps related functionality together and reduces the number of unrelated responsibilities within each class. Adding a new feature to course recommendations would mainly require changes to `RecommendationController` rather than unrelated controllers.
 
 ### Design Weaknesses and Improvements
 
 **1. Repeated Logic in the API Client**
 
-Several functions in `api.ts` contain similar logic for sending requests, handling unsuccessful responses, and validating response data. If more API endpoints are added in the future, this repeated logic may increase the amount of code that needs to be maintained.
+Several functions in `src/client/api.ts` contain similar logic for sending requests, handling unsuccessful responses, and validating response data. If more API endpoints are added in the future, this repeated logic may increase the amount of code that needs to be maintained. For example, changing the way server errors are handled could require modifying multiple API functions.
 
 One possible improvement would be to extract the common request and error-handling logic into a reusable helper function while keeping endpoint-specific response validation separate. This would reduce code duplication and make adding new API endpoints easier.
 
 **2. Coupling Between Controllers and the API Client**
 
-The controller classes directly depend on specific functions from `api.ts`. This makes it more difficult to test controllers independently from the API client or to replace the current implementation with a different data source.
+The controller classes directly depend on specific functions from `src/client/api.ts`. This makes it more difficult to test controllers independently from the API client or to replace the current implementation with a different data source. For example, testing `PlansController` without a running server would require mocking its imported API functions.
 
 One possible improvement would be to introduce API interfaces and pass their implementations into the controllers through their constructors. This would allow the controllers to use alternative implementations, such as fake API clients for testing, without modifying their internal logic.
+
+## Demo Video
+
+[UBC Course Matcher - Phase 3 Demo](https://youtu.be/8jT_ubGkw2E)
